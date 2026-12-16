@@ -326,9 +326,10 @@
                     <p>研究機構：國立臺灣大學心理學系。研究計畫主持人：葉素玲特聘教授。</p>
                     <p>本研究旨在了解人機互動及機器人溝通模式，並探討其對個人與社會的幫助。</p>
 
-                    <h3>研究 6a：參與內容、時間與報酬</h3>
-                    <p>本研究預計招募 300 名參與者。實驗將完全在線上進行：您將填寫前測問卷，依畫面指示完成人機互動遊戲，最後再填寫後測問卷。</p>
-                    <p>預計所需時間約為 0.5 至 1 小時。完成研究可獲得每小時 200 元報酬或普通心理學實驗節數（一小時）。</p>
+                    <h3>研究 5c：參與內容、時間與報酬</h3>
+                    <p>本研究預計招募 100 名參與者。首先填寫前測問卷，接著與機器人互動、分享經驗，全程以錄音、錄影及眼動追蹤儀器記錄；完成後再填寫後測問卷。</p>
+                    <p>預計所需時間約為 0.5 至 1 小時，報酬為每小時 200 元或普心實驗節數。</p>
+                    <p>實驗進行時請勿觸碰機器人；如有問題，請尋求在場研究人員協助。</p>
 
                     <h3>參與條件與可能風險</h3>
                     <p>參與者須年滿 18 歲，且無心智失能或任何精神疾病；因實驗含視覺與聽覺刺激，須具正常或矯正後正常的視力與聽力。</p>
@@ -343,7 +344,7 @@
                     <h3>聯絡資訊與研究參與者權利</h3>
                     <p>研究聯絡人：蕭百禾，電話：02-33663955，電子信箱：alicehsiao2023@ntu.edu.tw。若您對研究參與者權利有疑問或認為權利受影響，可聯絡國立臺灣大學研究倫理中心：02-3366-9956、02-3366-9980。</p>
 
-                    <a class="consent-download" href="地瓜遊戲_知情同意書.pdf" download>下載完整知情同意書 PDF</a>
+                    <a class="consent-download" href="05_知情同意書_眼動實驗_變更後_20260904.pdf" download>下載完整知情同意書 PDF</a>
                     <label class="consent-check" for="consentReadCheck">
                         <input type="checkbox" id="consentReadCheck">
                         我已閱讀完實驗參與同意書
@@ -470,6 +471,7 @@
         </div>
     </div>
 
+    <script src="pretest_questions.js"></script>
     <script>
         // ==========================================
         // 請在此處填入您的 Google 表單 Entry IDs
@@ -528,11 +530,11 @@
             { id: "attention_2", type: "likert", scale: LIKERT_AGREE, text: "我擁有足夠的地瓜原料來完成任務。" },
             { id: "attention_3", type: "likert", scale: LIKERT_AGREE, text: "聊天機器人的回應讓我感到其具有同理心。" }
         ];
-        const AFFECT_OPTIONS = ["從來沒有", "偶爾如此", "有時如此", "經常如此", "總是如此"];
+        const PANAS_OPTIONS = ["完全沒有", "一點", "中等程度", "相當多", "極為強烈"];
         const AFFECT_QUESTIONS = [
             "感興趣的", "悲傷的", "興奮的", "沮喪的", "堅強的", "內疚的", "驚嚇的", "懷有敵意的", "熱衷的", "驕傲的",
             "煩躁的", "機警的", "羞愧的", "受到鼓舞的", "緊張的", "果決的", "專注的", "不安的", "積極的", "恐懼的"
-        ].map((text, index) => ({ id: `affect_${String(index + 1).padStart(2, "0")}`, type: "likert", text, options: AFFECT_OPTIONS }));
+        ].map((text, index) => ({ id: `affect_${String(index + 1).padStart(2, "0")}`, type: "likert", text, options: PANAS_OPTIONS }));
         const GODSPEED_QUESTIONS = [
             ["虛假的", "自然的"], ["似機械的", "似人類的"], ["無意識的", "有意識的"], ["人工的", "逼真的"], ["動作僵硬", "動作流暢"],
             ["不喜歡", "喜歡"], ["不友好的", "友好的"], ["不親切的", "親切的"], ["不愉快的", "愉快的"], ["惡劣的", "良好的"]
@@ -557,7 +559,29 @@
             { prompt: "", questions: FINAL_SURVEY_QUESTIONS },
             { prompt: "請依您在各回合中的觀察作答。", questions: OPPONENT_IDENTITY_QUESTIONS }
         ];
-        const surveyQuestions = SURVEY_PAGES.flatMap(page => page.questions);
+        let activeSurveyPages = SURVEY_PAGES;
+        function makePretestPages() {
+            const agree = ["非常不同意", "不同意", "不確定", "同意", "非常同意"];
+            const freq = ["從未", "曾經一次", "不只一次", "經常", "非常頻繁"];
+            const questions = (key, options) => PRETEST_TEXT[key].map((text, i) => ({
+                id: `pre_${key}_${String(i + 1).padStart(2, "0")}`, type: "likert", text,
+                options: typeof options === "function" ? options(i) : options
+            }));
+            const groups = [
+                [{ prompt: "本問卷旨在衡量您對於機器人的負向態度之程度。請根據您的個人感受，對每一項陳述作出評分。", questions: questions("nars", ["非常不同意", "不同意", "中立的", "同意", "非常同意"]) }],
+                [{ prompt: "請評估您現在（即當前時刻）有這些情緒的程度。", questions: questions("panas", PANAS_OPTIONS) }],
+                [
+                    { prompt: "以下陳述可能符合、也可能不符合您的實際狀況、感受或行為。請選擇最符合您的選項。", questions: questions("psb", i => i < 25 ? agree : freq).slice(0, 19) },
+                    { prompt: "以下陳述描述的是當您面臨兩種行動方案、且沒有明確對錯之分時，您做決定的方式。這類情境的例子包括：朋友常常忘記歸還借物，卻開口向您借東西；決定是否將自己贏得的東西與朋友分享；或是在準備重要考試與探望生病親人之間難以抉擇。請閱讀以下每一項陳述，選擇最符合您的選項。", questions: questions("psb", i => i < 25 ? agree : freq).slice(19, 25) },
+                    { prompt: "請根據您過去的實際經驗，判斷自己做過這些行為的頻率。", questions: questions("psb", i => i < 25 ? agree : freq).slice(25) }
+                ]
+            ];
+            for (let i = groups.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [groups[i], groups[j]] = [groups[j], groups[i]];
+            }
+            return groups.flat();
+        }
 
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
@@ -3204,6 +3228,15 @@
             }
             assignExperimentCondition();
             document.getElementById("consentLayer").style.display = "none";
+            surveyMode = "pretest";
+            activeSurveyPages = makePretestPages();
+            currentStage = 'SURVEY';
+            document.getElementById("surveyLayerTitle").innerText = "前測問卷";
+            buildPsychologySurvey();
+            surveyPageIndex = 0;
+            renderSurveyPage();
+            surveyStartedAt = Date.now();
+            document.getElementById("surveyLayer").style.display = "flex";
         });
 
         document.getElementById("startIntroBtn").addEventListener("click", () => {
@@ -3228,6 +3261,7 @@
 
         function goToSurveyPhase() {
             surveyMode = "final";
+            activeSurveyPages = SURVEY_PAGES;
             currentStage = 'SURVEY';
             document.getElementById("surveyLayerTitle").innerText = "最終問卷";
             document.getElementById("surveyValidationMessage").style.display = "none";
@@ -3242,7 +3276,7 @@
 
         function collectSurveyAnswers() {
             let answers = [];
-            for (const question of surveyQuestions) {
+            for (const question of activeSurveyPages.flatMap(page => page.questions)) {
                 const value = getSurveyQuestionValue(question);
                 if (question.required !== false && (value === null || value === "")) return null;
                 answers.push(`${question.id}:${encodeURIComponent(value)}`);
@@ -3460,7 +3494,7 @@
 
         document.getElementById("submitSurveyBtn").addEventListener("click", () => {
             if (!validateSurveyPage(surveyPageIndex)) return;
-            if (surveyPageIndex < SURVEY_PAGES.length - 1) {
+            if (surveyPageIndex < activeSurveyPages.length - 1) {
                 surveyPageIndex++;
                 renderSurveyPage();
                 return;
@@ -3478,12 +3512,18 @@
                 surveyStartedAt = null;
             }
 
-            const surveyPayload = `Round_${currentRound}|Mode:${surveyMode}|QuestionSource:study6_pilot|GetTen:${getTen}|PromoteHelp:${promoteHelp}|` + answers.join("|");
+            const surveyPayload = surveyMode === "pretest"
+                ? `Mode:pretest|QuestionSource:Study6前測問卷|ScaleOrder:${[...new Set(activeSurveyPages.map(page => page.questions[0].id.split('_')[1]))].join(',')}|` + answers.join("|")
+                : `Round_${currentRound}|Mode:${surveyMode}|QuestionSource:study6_pilot|GetTen:${getTen}|PromoteHelp:${promoteHelp}|` + answers.join("|");
             console.log(`問卷數據串:`, surveyPayload);
             uploadSurveyData(surveyPayload);
 
             document.getElementById("surveyLayer").style.display = "none";
-            finishExperiment();
+            if (surveyMode === "pretest") {
+                currentStage = 'INTRO';
+            } else {
+                finishExperiment();
+            }
         });
 
         document.getElementById("previousSurveyPageBtn").addEventListener("click", () => {
@@ -3502,7 +3542,7 @@
         function buildPsychologySurvey() {
             const container = document.getElementById("questionContainer");
             container.innerHTML = "";
-            SURVEY_PAGES.forEach((page, pageIndex) => {
+            activeSurveyPages.forEach((page, pageIndex) => {
                 const pageElement = document.createElement("section");
                 pageElement.className = "survey-page";
                 pageElement.dataset.pageIndex = pageIndex;
@@ -3621,7 +3661,7 @@
         }
 
         function validateSurveyPage(pageIndex) {
-            const missingRequiredAnswer = SURVEY_PAGES[pageIndex].questions.some(question =>
+            const missingRequiredAnswer = activeSurveyPages[pageIndex].questions.some(question =>
                 question.required !== false && (getSurveyQuestionValue(question) === null || getSurveyQuestionValue(question) === "")
             );
             const validation = document.getElementById("surveyValidationMessage");
@@ -3638,10 +3678,10 @@
             document.querySelectorAll(".survey-page").forEach(page => {
                 page.classList.toggle("active", Number(page.dataset.pageIndex) === surveyPageIndex);
             });
-            const isLastPage = surveyPageIndex === SURVEY_PAGES.length - 1;
+            const isLastPage = surveyPageIndex === activeSurveyPages.length - 1;
             document.getElementById("previousSurveyPageBtn").style.display = surveyPageIndex === 0 ? "none" : "inline-block";
-            document.getElementById("submitSurveyBtn").innerText = isLastPage ? "提交問卷並結束" : "下一頁";
-            document.getElementById("surveyPageHint").innerText = `${surveyPageIndex + 1} / ${SURVEY_PAGES.length}`;
+            document.getElementById("submitSurveyBtn").innerText = isLastPage ? (surveyMode === "pretest" ? "提交問卷" : "提交問卷並結束") : "下一頁";
+            document.getElementById("surveyPageHint").innerText = `${surveyPageIndex + 1} / ${activeSurveyPages.length}`;
             document.getElementById("surveyValidationMessage").style.display = "none";
             document.getElementById("surveyLayer").scrollTop = 0;
         }
