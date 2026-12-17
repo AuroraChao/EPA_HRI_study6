@@ -2640,13 +2640,7 @@
             let payload = `Round:${currentRound},GetTen:${getTen},PromoteHelp:${promoteHelp},Time:${elapsed},X:${Math.round(cat.x)},Y:${Math.round(cat.y)},Act:${actionType},L_Score:${playerData.leftScore},R_Score:${playerData.rightScore},TotalScore:${totalScore},R_BallLeft:${rightCount},L_BallLeft:${leftCount}`;
             console.log("📡 行為追蹤串流:", payload);
             recordLocalData("ActionData", payload);
-
-            if (GOOGLE_FORM_URL.includes("XXXXXXXXXXXXX")) return;
-
-            let formData = new FormData();
-            formData.append(ENTRY_PARTICIPANT_ID, participantId);
-            formData.append(ENTRY_ACTION_DATA, payload);
-            navigator.sendBeacon(GOOGLE_FORM_URL, formData);
+            postGoogleFormEntry(ENTRY_ACTION_DATA, payload);
         }
 
         function handlePlayerAction() {
@@ -3356,16 +3350,20 @@
 
         function uploadSurveyData(payload) {
             recordLocalData("SurveyData", payload);
+            postGoogleFormEntry(ENTRY_SURVEY_DATA, payload);
+        }
+
+        function postGoogleFormEntry(entryId, payload) {
             if (GOOGLE_FORM_URL.includes("XXXXXXXXXXXXX")) return;
-            let urlEncodedData = new URLSearchParams();
+            const urlEncodedData = new URLSearchParams();
             urlEncodedData.append(ENTRY_PARTICIPANT_ID, participantId);
-            urlEncodedData.append(ENTRY_SURVEY_DATA, payload);
-            fetch(GOOGLE_FORM_URL, {
+            urlEncodedData.append(entryId, payload);
+            return fetch(GOOGLE_FORM_URL, {
                 method: 'POST',
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: urlEncodedData
-            }).catch(err => console.error("問卷上傳失敗:", err));
+            }).catch(err => console.error("Google 表單傳送失敗，請保留本機 CSV。", entryId, err));
         }
 
         function finishExperiment() {
