@@ -31,7 +31,7 @@
 
         #introLayer {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #34495e; color: #f8fafc; display: flex; flex-direction: column; z-index: 100;
+            background-color: #34495e; color: #f8fafc; display: none; flex-direction: column; z-index: 100;
         }
         #consentLayer {
             position: absolute; inset: 0; z-index: 120; display: flex; flex-direction: column;
@@ -471,7 +471,6 @@
         </div>
     </div>
 
-    <script src="pretest_questions.js"></script>
     <script>
         // ==========================================
         // 請在此處填入您的 Google 表單 Entry IDs
@@ -560,6 +559,76 @@
             { prompt: "請依您在各回合中的觀察作答。", questions: OPPONENT_IDENTITY_QUESTIONS }
         ];
         let activeSurveyPages = SURVEY_PAGES;
+        const PRETEST_TEXT = {
+          "nars": [
+            "我覺得如果我過度依賴機器人會有壞事發生。",
+            "我擔心機器人對小孩會有負面影響。",
+            "我討厭機器人或人工智慧能進行決策。",
+            "如果機器人真的有情感我會感到不安。",
+            "我可以自在地跟有情感的機器人相處。",
+            "我可以輕鬆地跟機器人講話。",
+            "我可以跟有情感的機器人做朋友。",
+            "我跟機器人講話時會感到焦慮。",
+            "我光是站在機器人面前就會非常緊張。",
+            "如果我被指派一個需要使用機器人的工作，我會感到不安。",
+            "如果機器人發展成有生命的個體，會有壞事發生。"
+          ],
+          "panas": [
+            "感興趣的",
+            "悲傷的",
+            "興奮的",
+            "沮喪的",
+            "堅強的",
+            "內疚的",
+            "驚嚇的",
+            "懷有敵意的",
+            "熱衷的",
+            "驕傲的",
+            "煩躁的",
+            "機警的",
+            "羞愧的",
+            "受到鼓舞的",
+            "緊張的",
+            "果決的",
+            "專注的",
+            "不安的",
+            "積極的",
+            "恐懼的"
+          ],
+          "psb": [
+            "當別人對我態度惡劣時，我覺得自己幾乎沒有善待他們的責任。",
+            "比起在乾淨的公園，在一個本來就很髒亂的公園丟垃圾時，我更不會感到困擾。",
+            "無論一個人對我們做了什麼，都不能成為佔他便宜的藉口。",
+            "在課業壓力沉重、作弊盛行的今日，偶爾作弊的人其實沒那麼罪不可赦。",
+            "當我們生病、身體很不舒服的時候，沒有必要太在乎自己的行為舉止。",
+            "假設我因為操作不當弄壞了一台機器，而那台機器本來就已經受損了，我會覺得比較沒有那麼愧疚。",
+            "當有任務在身時，要顧及到每個人的最大利益是不可能的事。",
+            "我有時很難從「別人的角度」看事情。",
+            "當我看到有人被佔便宜時，我會有一種想要保護他的感覺。",
+            "我有時會試著想像朋友的處境，以便更了解他們。",
+            "別人的不幸通常不太會讓我感到困擾。",
+            "如果我確信自己是對的，我不會花太多時間聽別人的意見。",
+            "當我看到有人受到不公平對待時，我有時不會感到太多憐憫。",
+            "在緊急情況下，我通常能相當有效地應對。",
+            "我經常被眼前發生的事所感動。",
+            "我相信凡事皆有兩面，並會試著從不同角度加以思考。",
+            "在緊急情況下，我容易失控。",
+            "當我對某人感到不滿時，我通常會試著站在對方的立場想一想。",
+            "當我看到有人在緊急情況下急需幫助時，我會手足無措。",
+            "我的決定通常是基於對他人的關心。",
+            "我的決定通常是基於什麼是最公平、最正義的做法。",
+            "我會選擇能夠滿足所有人需求的方案。",
+            "我會選擇能夠讓他人獲得最多幫助的行動方案。",
+            "我會選擇考量到所有相關人員權益的行動方案。",
+            "我的決定通常是基於對他人福祉的關切。",
+            "我曾幫助陌生人搬運物品（例如書籍、包裹等）。",
+            "我曾讓別人插隊排在我前面（例如在超市、影印機前等）。",
+            "我曾借一些有價值的物品（例如工具、餐具等）給不太熟識的鄰居。",
+            "我曾在未被要求的情況下，主動無償幫鄰居照顧寵物或孩子。",
+            "我曾主動協助行動不便或年長的陌生人過馬路。"
+          ]
+        };
+
         function makePretestPages() {
             const agree = ["非常不同意", "不同意", "不確定", "同意", "非常同意"];
             const freq = ["從未", "曾經一次", "不只一次", "經常", "非常頻繁"];
@@ -606,7 +675,7 @@
         const EXIT_FULLSCREEN_PASSWORD = "prosocial2026";
         const STAGE_SKIP_PASSWORD = "prosocialaurora";
         
-        let currentStage = 'INTRO'; 
+        let currentStage = 'CONSENT';
         let currentRound = 1;
         let participantId = "ANONYMOUS";
         let participantTeamColor = "orange";
@@ -3227,7 +3296,6 @@
                 document.documentElement.requestFullscreen().catch(() => {});
             }
             assignExperimentCondition();
-            document.getElementById("consentLayer").style.display = "none";
             surveyMode = "pretest";
             activeSurveyPages = makePretestPages();
             currentStage = 'SURVEY';
@@ -3237,9 +3305,11 @@
             renderSurveyPage();
             surveyStartedAt = Date.now();
             document.getElementById("surveyLayer").style.display = "flex";
+            document.getElementById("consentLayer").style.display = "none";
         });
 
         document.getElementById("startIntroBtn").addEventListener("click", () => {
+            if (currentStage !== 'INTRO') return;
             document.getElementById("introLayer").style.display = "none";
             currentStage = 'PRACTICE_TUTORIAL';
             spawnPracticeObjects();
@@ -3521,6 +3591,7 @@
             document.getElementById("surveyLayer").style.display = "none";
             if (surveyMode === "pretest") {
                 currentStage = 'INTRO';
+                document.getElementById("introLayer").style.display = "flex";
             } else {
                 finishExperiment();
             }
