@@ -422,7 +422,7 @@
         </div>
 
         <div id="surveyLayer">
-            <div id="surveyLayerTitle" class="survey-title">後置實驗問卷調查</div>
+            <div id="surveyLayerTitle" class="survey-title">問卷</div>
             <form id="surveyForm">
                 <div id="questionContainer"></div>
                 <p id="surveyValidationMessage" class="survey-validation" role="alert"></p>
@@ -494,7 +494,7 @@
         const ROUND_DISTRIBUTIONS = {
             1: { id: "round_1", opponent: 12, participant: 38 },
             2: { id: "round_2", opponent: 14, participant: 32 },
-            3: { id: "round_3", opponent: 14, participant: 28 }
+            3: { id: "round_3", opponent: 14, participant: 32 }
         };
         const WHEEL_VALUES = [10, 12, 14, 18, 22, 24, 28, 32, 36, 38, 42, 46];
         const LIKERT_AGREE = { minLabel: "1\n非常不同意", maxLabel: "5\n非常同意" };
@@ -3246,7 +3246,7 @@
             const modalSub = document.getElementById("modalSub");
             const updateCountdownText = () => {
                 modalSub.innerText = currentRound >= MAX_ROUNDS
-                    ? `${secondsLeft} 秒後進入最終問卷。`
+                    ? `${secondsLeft} 秒後進入問卷。`
                     : `${secondsLeft} 秒後進入下一回合。`;
             };
             updateCountdownText();
@@ -3293,7 +3293,6 @@
             surveyMode = "pretest";
             activeSurveyPages = makePretestPages();
             currentStage = 'SURVEY';
-            document.getElementById("surveyLayerTitle").innerText = "前測問卷";
             buildPsychologySurvey();
             surveyPageIndex = 0;
             renderSurveyPage();
@@ -3327,7 +3326,6 @@
             surveyMode = "final";
             activeSurveyPages = SURVEY_PAGES;
             currentStage = 'SURVEY';
-            document.getElementById("surveyLayerTitle").innerText = "最終問卷";
             document.getElementById("surveyValidationMessage").style.display = "none";
             buildPsychologySurvey();
             surveyPageIndex = 0;
